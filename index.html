@@ -1,4 +1,410 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atelio Flow</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf3e6;color:#2b1a10;font-family:Inter,Arial,sans-serif;text-align:center;padding:24px}h1{font-family:Georgia,serif;font-size:32px;margin:0 0 10px}p{color:#76624f;margin:0}</style></head>
-<body><div><h1>Atelio Flow</h1><p>Estamos preparando tu acceso. Vuelve en unos minutos.</p></div></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b2118">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelio Flow">
+<title>Atelio Flow</title>
+<style>
+:root{--madera:#b5743b;--madera2:#8a5328;--crema:#faf5ee;--tinta:#2b2118;--gris:#7a6d60;--linea:#e6dccf;--ok:#2f7d4f}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--crema);color:var(--tinta)}
+header{position:sticky;top:0;z-index:5;background:var(--tinta);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px}
+header h1{font-size:18px;margin:0;flex:1;letter-spacing:.3px}
+header button.back{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0 6px}
+select.lang{background:#3d3026;color:#fff;border:1px solid #5a4a3c;border-radius:8px;padding:6px 8px;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px}
+.intro{color:var(--gris);margin:4px 0 16px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .12s}
+.card:hover{transform:translateY(-2px)}
+.card .img img{width:100%;height:100%;object-fit:cover}
+.foto{width:100%;border-radius:14px;margin-bottom:14px;display:block;aspect-ratio:4/3;object-fit:cover}
+.card .img{height:150px;background:linear-gradient(135deg,#e9d6bd,#d2a978);display:flex;align-items:center;justify-content:center}
+.card .img svg{width:80%;height:85%}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.filtros button{flex:none;border:1px solid var(--linea);background:#fff;border-radius:20px;padding:7px 13px;font-size:14px;cursor:pointer;color:var(--tinta)}
+.filtros button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.buscar{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--linea);border-radius:12px;margin-bottom:10px;background:#fff}
+.card .txt{padding:10px 12px}
+.card b{display:block;font-size:16px}
+.card small{color:var(--gris)}
+.tag{display:inline-block;background:#f1e5d5;color:var(--madera2);border-radius:20px;padding:2px 9px;font-size:12px;margin-top:6px}
+section.box{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+section.box h2{font-size:16px;margin:0 0 10px;color:var(--madera2)}
+.medidas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.medidas label{font-size:13px;color:var(--gris);display:block}
+.medidas input,.medidas select{width:100%;font-size:17px;padding:9px 10px;border:1px solid var(--linea);border-radius:10px;margin-top:3px;background:#fffdfa}
+.aviso{background:#fff4e5;border-left:4px solid var(--madera);padding:8px 10px;border-radius:6px;font-size:14px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--linea)}
+th{color:var(--gris);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.compra li{margin:5px 0}
+.mapa svg,.plano svg{width:100%;height:auto;background:#fffdfa;border:1px solid var(--linea);border-radius:10px;margin-top:6px}
+.pasos li{margin:8px 0;line-height:1.45}
+.resumen{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.resumen div{background:#f6efe6;border-radius:10px;padding:8px 12px;font-size:13px}
+.resumen b{display:block;font-size:18px;color:var(--madera2)}
+.pie{font-size:12px;color:var(--gris);text-align:center;margin:24px 0}
+button.imprimir{background:var(--madera);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer}
+@media print{header,.medidas,button.imprimir{display:none}body{background:#fff}section.box{break-inside:avoid;border:0}}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="back" hidden>←</button>
+  <h1 id="titulo"></h1>
+  <a class="af-guia" id="af-guia" href="guia-es.pdf" target="_blank" rel="noopener">Guía</a>
+  <select class="lang" id="lang">
+    <option value="es">ES</option><option value="fr">FR</option><option value="it">IT</option><option value="de">DE</option><option value="pl">PL</option>
+  </select>
+</header>
+<main id="app"></main>
+
+<script src="textos.js"></script>
+<script src="familias.js"></script>
+<script src="proyectos.js"></script>
+<script src="maderas.js"></script>
+<script src="detalle.js"></script>
+<script src="detalle_fr.js"></script>
+<script src="detalle_it.js"></script>
+<script src="detalle_de.js"></script>
+<script src="detalle_pl.js"></script>
+<script type="text/plain" id="af-app">
+/* ===================== MOTOR ===================== */
+const HOJA={L:244,W:122},KERF=0.3,BARRA=240;
+let lang=localStorage.getItem("lang")||((navigator.language||"es").slice(0,2));if(!T[lang])lang="es";
+const LI={es:0,fr:1,it:2,de:3,pl:4};
+const f=x=>r1(x).toLocaleString(lang==="es"?"es":lang);
+const tx=k=>T[lang][k]!=null?T[lang][k]:k;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const P={};PROYECTOS.forEach(p=>P[p[0]]={id:p[0],cat:p[1],fam:p[2],dif:p[3],hs:p[4],def:p[5],o:p[6],n:p.slice(7,12)});
+const nombre=p=>p.n[LI[lang]];
+
+function marco(g,w,h,s){const W=w*s,H=h*s,p=34;
+ return`<svg viewBox="${-p} ${-12} ${W+p+12} ${H+p+12}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui" font-size="12">${g}
+ <line x1="0" y1="${H+16}" x2="${W}" y2="${H+16}" stroke="#2b2118"/><text x="${W/2}" y="${H+30}" text-anchor="middle">${f(w)} cm</text>
+ <line x1="-16" y1="0" x2="-16" y2="${H}" stroke="#2b2118"/><text x="-20" y="${H/2}" text-anchor="middle" transform="rotate(-90 -20 ${H/2})">${f(h)} cm</text></svg>`}
+
+function empaquetarTablero(lista){const hojas=[],items=[];
+ lista.forEach(p=>{for(let i=0;i<p.q;i++)items.push({k:p.k,a:Math.max(p.l,p.w),b:Math.min(p.l,p.w)})});
+ items.sort((x,y)=>y.b-x.b||y.a-x.a);
+ for(const it of items){if(it.a>HOJA.L||it.b>HOJA.W)return{error:true};let puesto=false;
+  for(const h of hojas){for(const fi of h.filas){
+    if(it.b<=fi.h&&fi.x+it.a<=HOJA.L){h.piezas.push({...it,x:fi.x,y:fi.y,w:it.a,h:it.b});fi.x+=it.a+KERF;puesto=true;break}
+    if(it.a<=fi.h&&fi.x+it.b<=HOJA.L){h.piezas.push({...it,x:fi.x,y:fi.y,w:it.b,h:it.a});fi.x+=it.b+KERF;puesto=true;break}}
+   if(puesto)break;
+   if(h.y+it.b<=HOJA.W){h.filas.push({y:h.y,h:it.b,x:it.a+KERF});h.piezas.push({...it,x:0,y:h.y,w:it.a,h:it.b});h.y+=it.b+KERF;puesto=true;break}}
+  if(!puesto)hojas.push({filas:[{y:0,h:it.b,x:it.a+KERF}],piezas:[{...it,x:0,y:0,w:it.a,h:it.b}],y:it.b+KERF})}
+ return{hojas}}
+function empaquetarListon(lista){const b=[],items=[];lista.forEach(p=>{for(let i=0;i<p.q;i++)items.push({k:p.k,l:p.l})});
+ items.sort((x,y)=>y.l-x.l);for(const it of items){if(it.l>BARRA)return null;let s=b.find(x=>x.usado+it.l<=BARRA);if(!s){s={usado:0,cortes:[]};b.push(s)}s.cortes.push({...it,x:s.usado});s.usado+=it.l+KERF}return b}
+
+/* ===================== PANTALLAS ===================== */
+const $=id=>document.getElementById(id),app=$("app");
+$("lang").value=lang;$("lang").onchange=e=>{lang=e.target.value;localStorage.setItem("lang",lang);ruta()};
+$("back").onclick=()=>{location.hash=""};window.onhashchange=ruta;
+let filtroCat=-1,busca="";
+
+function miniatura(p){const m={};FAM[p.fam].campos.forEach((c,i)=>m[c[0]]=p.def[i]);return FAM[p.fam].dibujo(m,1.8,p.o)}
+function sinFoto(img,id){const d=document.createElement("div");d.style.cssText="width:80%;height:85%";d.innerHTML=miniatura(P[id]);img.replaceWith(d)}
+
+function inicio(){$("titulo").textContent=tx("app");$("back").hidden=true;
+ app.innerHTML=`<p class="intro">${tx("intro")}</p><input class="buscar" id="q" placeholder="${tx("buscar")}" value="${busca.replace(/"/g,"")}">
+  <div class="filtros" id="fil"><button data-c="-1">${tx("todas")}</button>${tx("cats").map((c,i)=>`<button data-c="${i}">${c}</button>`).join("")}</div>
+  <div class="grid" id="grid"></div><p class="pie">${tx("muestra").replace("{n}",PROYECTOS.length)}</p><p class="af-cuenta">${AF.t("cuenta")} <b>${AF.email}</b><br><a href="${AF.guia()}" target="_blank" rel="noopener">${AF.t("guia")}</a> · <button onclick="AF.salir()">${AF.t("salir")}</button></p>`;
+ $("q").oninput=e=>{busca=e.target.value;lista()};
+ $("fil").onclick=e=>{const c=e.target.dataset.c;if(c==null)return;filtroCat=+c;lista()};lista()}
+function sinTildes(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function lista(){document.querySelectorAll("#fil button").forEach(b=>b.classList.toggle("on",+b.dataset.c===filtroCat));
+ const q=sinTildes(busca.trim());
+ const ps=Object.values(P).filter(p=>(filtroCat<0||p.cat===filtroCat)&&(!q||sinTildes(nombre(p)).includes(q)));
+ $("grid").innerHTML=ps.length?ps.map(p=>`<div class="card" onclick="location.hash='${p.id}'"><div class="img"><img src="img/${p.id}.jpg" alt="" loading="lazy" onerror="sinFoto(this,'${p.id}')"></div>
+  <div class="txt"><b>${nombre(p)}</b><small>${tx("cats")[p.cat]}</small><br><span class="tag">${tx("dificultad")[p.dif]} · ${p.hs} ${tx("tiempo")}</span></div></div>`).join("")
+  :`<p class="intro">${tx("nada")}</p>`}
+
+function ev(x,m){return typeof x==="number"?x:Function("m","return "+x)(m)}
+function txMat(k,n,m){let s=(MAT[lang]||MAT.es)[k]||MAT.es[k]||k;return s.replace("{n}",n).replace(/\{m\.(\w+)\}/g,(_,c)=>f(m[c]))}
+function proyecto(id){const p=P[id],F=FAM[p.fam],D=DET[id]||{},TM=TX_MAD[lang];$("titulo").textContent=nombre(p);$("back").hidden=false;
+ const g=JSON.parse(localStorage.getItem("m_"+id)||"null"),m={};
+ F.campos.forEach((c,i)=>m[c[0]]=g&&g[c[0]]!=null?g[c[0]]:p.def[i]);let t=g&&g.t?g.t:1.8;
+ const oculto=k=>(D.redondo&&k=="ancho")||(p.fam=="CHI"&&k=="alto"&&p.def[2]==0);const rec=D.mad||["pino"];let w=g&&g.w&&MADERAS[g.w]?g.w:rec[0];
+ const otras=Object.keys(MADERAS).filter(k=>!rec.includes(k));
+ const optM=k=>`<option value="${k}" ${k==w?"selected":""}>${MADERAS[k][lang][0]}${rec[0]==k?" ★":""}</option>`;
+ app.innerHTML=`<img class="foto" src="img/${id}.jpg" alt="" onerror="this.remove()"><p class="pie" style="margin:-8px 0 12px">${TM.foto}</p>
+  <section class="box"><h2>${TM.madera}</h2><div class="medidas"><label style="grid-column:1/-1">${TM.madera}<select id="f_w">
+  <optgroup label="${TM.recomendada}">${rec.map(optM).join("")}</optgroup><optgroup label="${TM.otras}">${otras.map(optM).join("")}</optgroup></select></label></div>
+  <p class="intro" id="mdesc" style="margin:8px 0 0"></p><div id="mav"></div></section>
+  <section class="box"><h2>${tx("medidas")}</h2><div class="medidas">
+  ${F.campos.map(c=>oculto(c[0])?`<input type="hidden" id="f_${c[0]}" value="${m[c[0]]}">`:`<label>${tx(D.redondo&&c[0]=="largo"?"diametro":c[0])}<input type="number" inputmode="decimal" id="f_${c[0]}" value="${m[c[0]]}" min="${c[1]}" max="${c[2]}" step="${["estantes","travesanos"].includes(c[0])?1:0.5}"></label>`).join("")}
+  <label>${tx("espesor")}<select id="f_t">${[1.5,1.8,2].map(v=>`<option value="${v}" ${v==t?"selected":""}>${f(v)}</option>`).join("")}</select></label></div><div id="av"></div></section><div id="res"></div>`;
+ const calc=()=>{
+  F.campos.forEach((c,i)=>{let v=parseFloat($("f_"+c[0]).value);if(isNaN(v))v=p.def[i];v=Math.min(c[2],Math.max(c[1],v));if(["estantes","travesanos"].includes(c[0]))v=Math.round(v);m[c[0]]=v});if(D.redondo)m.ancho=m.largo;
+  t=parseFloat($("f_t").value);w=$("f_w").value;localStorage.setItem("m_"+id,JSON.stringify({...m,t,w}));
+  const MW=MADERAS[w],ML=MW[lang];$("mdesc").textContent=ML[1];
+  const avM=[];if(D.ext&&!MW.ext)avM.push(TM.noExt);if(D.ali&&!MW.ali)avM.push(TM.noAli);$("mav").innerHTML=avM.map(a=>`<div class="aviso">${a}</div>`).join("");
+  let base=D.pz?D.pz.map(x=>({k:x[0],l:ev(x[1],m),w:ev(x[2],m),q:x[3],mat:x[4]})):F.piezas(m,t,p.o);
+  if(D.mas)base=base.concat(D.mas.map(x=>({k:x[0],l:ev(x[1],m),w:ev(x[2],m),q:x[3],mat:x[4]})));
+  const pz=base.filter(x=>x.q>0&&x.l>0&&x.w>0).map(x=>({...x,l:r1(x.l),w:r1(x.w)}));
+  const tab=empaquetarTablero(pz.filter(x=>x.mat=="t")),lis=empaquetarListon(pz.filter(x=>x.mat=="l"));
+  if(tab.error||!lis){$("res").innerHTML="";$("av").innerHTML=`<div class="aviso">${tx("errGrande")}</div>`;return}$("av").innerHTML="";
+  const area=pz.filter(x=>x.mat=="t").reduce((a,x)=>a+x.l*x.w*x.q,0),nh=tab.hojas.length,npz=pz.reduce((a,x)=>a+x.q,0);
+  const canto=pz.filter(x=>x.mat=="t").reduce((a,x)=>a+x.l*x.q,0)/100,torn=Math.ceil(Math.max(0,(npz-1)*4)/10)*10;
+  const ex=F.extra(m,t,p.o);const fx=s=>s.replace(/\{m\.(\w+)\}/g,(_,c)=>f(m[c])).replace(/\{(\w)\}/g,(_,k)=>ex[k]!=null?f(ex[k]):"");
+  const propios=((window.PD&&PD[lang]&&PD[lang][id])||D.pasos||[]).map(fx);let pasos;
+  if(D.sust)pasos=propios;else{pasos=PASOS[p.fam][lang].map(fx);const ult=pasos.pop();for(const c of p.o)if(PASO_EXTRA[c])pasos.push(PASO_EXTRA[c][lang]);pasos=pasos.concat(propios);pasos.push(ult)}
+  const hj=(D.mat||[]).map(x=>txMat(x[0],x[1],m));
+  if(has(p.o,"r")&&!(D.mat||[]).some(x=>x[0]=="ruedas"))hj.push(tx("ruedas"));
+  if(has(p.o,"t")&&!(D.mat||[]).some(x=>x[0]=="bisFreno"||x[0]=="bisagras"))hj.push(tx("bisagras"));
+  if(has(p.o,"x"))hj.push(tx("bisagras4"));
+  if(p.fam=="PAR"&&!(D.mat||[]).some(x=>x[0]=="tarugos"))hj.push(tx("tarugos"));
+  const inox=(D.mat||[]).some(x=>x[0]=="inox");let retazo=null;if(nh==1&&area<HOJA.L*HOJA.W*0.35){const h=tab.hojas[0];retazo=[Math.ceil(Math.max(...h.piezas.map(q=>q.x+q.w))+2),Math.ceil(Math.max(...h.piezas.map(q=>q.y+q.h))+2)]}
+  $("res").innerHTML=`
+  <section class="box plano"><h2>${tx("plano")}</h2>${D.redondo?redondo(m.largo):F.dibujo(m,t,p.o)}
+   <div class="resumen"><div><b>${npz}</b>${tx("piezas")}</div><div><b>${nh}</b>${tx("hojas")}</div><div><b>${f(area/10000)}</b>${tx("desperdicio")}</div></div></section>
+  <section class="box"><h2>${tx("cortes")}</h2><table><tr><th>${tx("pieza")}</th><th class="n">${tx("cant")}</th><th class="n">${tx("medida")}</th><th>${tx("material")}</th></tr>
+   ${pz.map(x=>`<tr><td>${tx(x.k)}</td><td class="n">${x.q}</td><td class="n">${f(x.l)} × ${f(x.w)}${x.mat=="t"?" × "+f(t):""}</td><td>${x.mat=="t"?ML[4]:tx("barra")+" · "+ML[0]}</td></tr>`).join("")}</table></section>
+  <section class="box compra"><h2>${tx("compra")}</h2><ul>
+   ${nh?`<li>${cap(ML[2])} (${f(t)} cm): <b>${nh}</b></li>`:""}${lis.length?`<li>${cap(ML[3])}: <b>${lis.length}</b></li>`:""}
+   ${torn&&!inox?`<li>${cap(tx("tornillos"))}: <b>${torn}</b></li>`:""}${npz>1&&!inox?`<li>${tx("cola")}</li>`:""}${retazo?`<li>${tx("retazo").replace("{a}",f(retazo[0])).replace("{b}",f(retazo[1]))}</li>`:""}<li>${tx("lija")}</li>${["mdf","abedul"].includes(w)?`<li><b>${f(canto)}</b> ${tx("tapacanto")}</li>`:""}</ul>
+   ${hj.length?`<h2 style="margin-top:14px">${TM.herrajes}</h2><ul>${hj.map(e=>`<li>${e}</li>`).join("")}</ul>`:""}</section>
+  <section class="box mapa"><h2>${tx("mapa")}</h2><p class="intro">${tx("sierra")}</p>${tab.hojas.map((h,i)=>svgHoja(h,i)).join("")}${lis.map((b,i)=>svgBarra(b,i)).join("")}</section>
+  <section class="box pasos"><h2>${tx("pasos")}</h2><ol>${pasos.map(s=>`<li>${s}</li>`).join("")}</ol><button class="imprimir" onclick="print()">${tx("imprimir")}</button></section>`};
+ app.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",calc));calc()}
+
+function redondo(d){const k=esc(d,d),r=d*k/2;return marco(`<circle cx="${r}" cy="${r}" r="${r}" fill="${C1}" stroke="#6b4423"/><circle cx="${r}" cy="${r}" r="3" fill="#2b2118"/>`,d,d,k)}
+const COL=["#e8c79e","#d9b07c","#f0d9b8","#cfa06a","#e5bf8e","#dcb688"];
+function svgHoja(h,i){const s=560/HOJA.L,mapa={};let c=0;
+ return`<p><b>${tx("hoja")} ${i+1}</b> · 244 × 122 cm</p><svg viewBox="0 0 ${HOJA.L*s} ${HOJA.W*s}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui">
+ <rect width="${HOJA.L*s}" height="${HOJA.W*s}" fill="#f3eee6"/>${h.piezas.map(p=>{if(!(p.k in mapa))mapa[p.k]=COL[c++%COL.length];
+ const fs=Math.max(7,Math.min(13,p.h*s/3));return`<rect x="${p.x*s}" y="${p.y*s}" width="${p.w*s}" height="${p.h*s}" fill="${mapa[p.k]}" stroke="#6b4423"/>
+ <text x="${(p.x+p.w/2)*s}" y="${(p.y+p.h/2)*s}" font-size="${fs}" text-anchor="middle" dominant-baseline="middle">${p.w*s>70?tx(p.k)+" ":""}${p.w*s>30?f(p.w)+"×"+f(p.h):""}</text>`}).join("")}</svg>`}
+function svgBarra(b,i){const s=560/BARRA;return`<p><b>${tx("barra")} ${i+1}</b> · 240 cm</p><svg viewBox="0 0 ${BARRA*s} 30" xmlns="http://www.w3.org/2000/svg" font-family="system-ui" font-size="11">
+ <rect width="${BARRA*s}" height="30" fill="#f3eee6"/>${b.cortes.map(c=>`<rect x="${c.x*s}" y="0" width="${c.l*s}" height="30" fill="#d9b07c" stroke="#6b4423"/><text x="${(c.x+c.l/2)*s}" y="19" text-anchor="middle">${c.l*s>60?tx(c.k)+" ":""}${f(c.l)}</text>`).join("")}</svg>`}
+
+function ruta(){document.documentElement.lang=lang;const g=$("af-guia");g.textContent=AF.t("guiaCorta");g.href=AF.guia();const id=location.hash.slice(1);if(P[id])proyecto(id);else inicio();scrollTo(0,0)}
+ruta();
+</script>
+<!-- Ingreso solo con el mail de compra (Supabase), en 5 idiomas, + instalar en la pantalla -->
+<style>
+#af-login{position:fixed;inset:0;z-index:100;background:#2b2118;color:#fff;display:flex;align-items:center;justify-content:center;
+  padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));overflow:auto}
+#af-login,#af-login *{box-sizing:border-box}
+#af-login input,#af-login button,#af-login select{font-family:inherit}
+#af-login .af-box{width:100%;max-width:390px}
+#af-login .af-logo{font:700 38px/1 Georgia,serif;margin:0;letter-spacing:.01em}
+#af-login .af-logo span{color:#e0a96d}
+#af-login .af-sub{color:#cbbba8;margin:8px 0 20px;font-size:15px;line-height:1.45}
+#af-login .af-clave{background:#e0a96d;color:#2b2118;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45;margin:0 0 18px}
+#af-login .af-clave b{font-weight:800}
+#af-login label{display:block;font-size:15px;font-weight:700;margin:0 0 14px}
+#af-login input{display:block;width:100%;margin-top:7px;padding:13px 14px;border-radius:10px;border:1px solid #5a4a3c;background:#3d3026;color:#fff;font-size:17px}
+#af-login input:focus{outline:2px solid #e0a96d;border-color:transparent}
+#af-login .af-go{width:100%;border:0;border-radius:12px;padding:15px;background:#b5743b;color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+#af-login .af-go[disabled]{opacity:.6}
+#af-login .af-msg{font-size:14px;line-height:1.45;margin:14px 0 0;padding:12px 14px;border-radius:10px;background:#4a1f17;color:#ffd9d2}
+#af-login .af-help{font-size:13.5px;color:#cbbba8;margin-top:16px;line-height:1.5}
+#af-login .af-help a{color:#e0a96d}
+#af-login select{background:#3d3026;color:#fff;border:1px solid #5a4a3c;border-radius:8px;padding:6px 8px;font-size:14px;float:right}
+#af-cargando{position:fixed;inset:0;z-index:99;background:#2b2118;display:flex;align-items:center;justify-content:center;color:#cbbba8;font-family:system-ui,sans-serif;padding:20px;text-align:center}
+#af-inst{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;max-width:740px;margin:0 auto;
+  background:#2b2118;color:#fff;border-radius:14px;padding:14px 14px 12px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px;line-height:1.45}
+#af-inst>b{display:block;font-size:16px;margin-bottom:4px;color:#e0a96d}
+#af-inst .af-row{display:flex;gap:8px;margin-top:10px}
+#af-inst button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:15px}
+#af-inst .af-si{background:#b5743b;color:#fff;flex:1}
+#af-inst .af-no{background:#3d3026;color:#e6dccf}
+.af-cuenta{font-size:12.5px;color:var(--gris);text-align:center;margin:-12px 0 28px;line-height:1.7}
+.af-cuenta button,.af-cuenta a{background:none;border:0;color:var(--madera2);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+header a.af-guia{color:#fff;text-decoration:none;border:1px solid #5a4a3c;border-radius:8px;padding:5px 10px;font-size:14px;font-weight:600}
+</style>
+<div id="af-cargando">…</div>
+<div id="af-login" hidden>
+  <div class="af-box">
+    <select id="af-lang" aria-label="Idioma"><option value="es">ES</option><option value="fr">FR</option><option value="it">IT</option><option value="de">DE</option><option value="pl">PL</option></select>
+    <div class="af-logo">Atelio <span>Flow</span></div>
+    <p class="af-sub" id="af-t-sub"></p>
+    <p class="af-clave" id="af-t-clave"></p>
+    <form id="af-form" novalidate>
+      <label><span id="af-t-label"></span><input id="af-email" type="email" autocomplete="email" inputmode="email" required></label>
+      <button class="af-go" id="af-go" type="submit"></button>
+      <p class="af-msg" id="af-msg" hidden></p>
+    </form>
+    <p class="af-help" id="af-t-help"></p>
+    <p class="af-help"><a id="af-t-guia" href="#" target="_blank" rel="noopener"></a></p>
+  </div>
+</div>
+<div id="af-inst" hidden role="dialog"><b id="af-t-inst"></b><span id="af-inst-txt"></span>
+  <div class="af-row"><button class="af-si" id="af-inst-si" hidden></button><button class="af-no" id="af-inst-no"></button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  const URL_='https://qxovmpkhaxmgrlbjcsyc.supabase.co', ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF4b3ZtcGtoYXhtZ3JsYmpjc3ljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMTI4MjMsImV4cCI6MjExMjY4ODgyM30.r2snacW_ztFlSNZYNLcFk0AZEdAyeM7cY5T1Xuy_hDw', DOM='app.atelioflow.shop';
+  const L={
+   es:{sub:'Elige un proyecto, pon tus medidas y el plano se calcula solo.',
+     clave:'Entra con <b>el mismo mail con el que hiciste la compra</b>. No hay contraseña.',
+     label:'Escribe el mail con el que compraste',go:'Entrar',goIng:'Entrando…',
+     help:'La app queda abierta en este celular: la próxima vez entras directo.',guia:'Ver la guía paso a paso',
+     mal:'Revisa el mail: parece que falta algo.',
+     nocompro:'No encontramos una compra de Atelio Flow con este mail. Revisa que esté bien escrito y que sea el mismo con el que pagaste. Si acabas de comprar, espera un minuto y prueba de nuevo.',
+     falla:'No pudimos entrar. Prueba de nuevo en un momento.',red:'No hay conexión. Revisa tu internet y prueba de nuevo.',
+     inactivo:'Tu acceso a Atelio Flow no está activo. Si acabas de comprar, espera un minuto y vuelve a entrar.',
+     sinred:'No hay conexión. Revisa tu internet y vuelve a abrir la app.',
+     cuenta:'Entraste con',salir:'Cerrar sesión',guiaCorta:'Guía',
+     inst:'Deja Atelio Flow en tu pantalla',instSi:'Instalar',instNo:'Ahora no',instAnd:'Ábrela con un toque, como cualquier app.',
+     instIos:'Toca el botón <b>Compartir</b> (el cuadrado con la flecha) y elige <b>«Agregar a pantalla de inicio»</b>. Al abrirla desde el ícono, escribe tu mail de compra una vez más.',
+     instIosOtro:'Copia este enlace y ábrelo en <b>Safari</b>: '+DOM+'. Desde ahí la dejas en tu pantalla.',instInApp:'Abre '+DOM+' en Chrome para dejarla en tu pantalla.'},
+   fr:{sub:'Choisis un projet, entre tes mesures et le plan se calcule tout seul.',
+     clave:'Connecte-toi avec <b>la même adresse e-mail que celle de ton achat</b>. Aucun mot de passe.',
+     label:'Écris l’e-mail de ton achat',go:'Entrer',goIng:'Connexion…',
+     help:'L’application reste ouverte sur ce téléphone : la prochaine fois, tu entres directement.',guia:'Voir le guide pas à pas',
+     mal:'Vérifie l’e-mail : il semble manquer quelque chose.',
+     nocompro:'Nous ne trouvons aucun achat d’Atelio Flow avec cet e-mail. Vérifie qu’il est bien écrit et que c’est celui avec lequel tu as payé. Si tu viens d’acheter, attends une minute et réessaie.',
+     falla:'Connexion impossible. Réessaie dans un instant.',red:'Pas de connexion. Vérifie ton internet et réessaie.',
+     inactivo:'Ton accès à Atelio Flow n’est pas actif. Si tu viens d’acheter, attends une minute et reconnecte-toi.',
+     sinred:'Pas de connexion. Vérifie ton internet et rouvre l’application.',
+     cuenta:'Connecté avec',salir:'Se déconnecter',guiaCorta:'Guide',
+     inst:'Ajoute Atelio Flow à ton écran',instSi:'Installer',instNo:'Plus tard',instAnd:'Ouvre-la d’un geste, comme n’importe quelle application.',
+     instIos:'Touche le bouton <b>Partager</b> (le carré avec la flèche) puis <b>« Sur l’écran d’accueil »</b>. En l’ouvrant depuis l’icône, écris encore une fois ton e-mail d’achat.',
+     instIosOtro:'Copie ce lien et ouvre-le dans <b>Safari</b> : '+DOM+'. De là, tu l’ajoutes à ton écran.',instInApp:'Ouvre '+DOM+' dans Chrome pour l’ajouter à ton écran.'},
+   it:{sub:'Scegli un progetto, inserisci le tue misure e il progetto si calcola da solo.',
+     clave:'Accedi con <b>la stessa e-mail che hai usato per l’acquisto</b>. Nessuna password.',
+     label:'Scrivi l’e-mail con cui hai acquistato',go:'Entra',goIng:'Accesso…',
+     help:'L’app resta aperta su questo telefono: la prossima volta entri direttamente.',guia:'Vedi la guida passo passo',
+     mal:'Controlla l’e-mail: sembra che manchi qualcosa.',
+     nocompro:'Non troviamo un acquisto di Atelio Flow con questa e-mail. Controlla che sia scritta bene e che sia quella con cui hai pagato. Se hai appena acquistato, aspetta un minuto e riprova.',
+     falla:'Non siamo riusciti a entrare. Riprova tra un momento.',red:'Nessuna connessione. Controlla internet e riprova.',
+     inactivo:'Il tuo accesso ad Atelio Flow non è attivo. Se hai appena acquistato, aspetta un minuto e rientra.',
+     sinred:'Nessuna connessione. Controlla internet e riapri l’app.',
+     cuenta:'Sei entrato con',salir:'Esci',guiaCorta:'Guida',
+     inst:'Metti Atelio Flow sulla schermata',instSi:'Installa',instNo:'Non ora',instAnd:'Aprila con un tocco, come qualsiasi app.',
+     instIos:'Tocca il pulsante <b>Condividi</b> (il quadrato con la freccia) e scegli <b>«Aggiungi alla schermata Home»</b>. Aprendola dall’icona, scrivi ancora una volta la tua e-mail d’acquisto.',
+     instIosOtro:'Copia questo link e aprilo in <b>Safari</b>: '+DOM+'. Da lì la aggiungi alla schermata.',instInApp:'Apri '+DOM+' in Chrome per aggiungerla alla schermata.'},
+   de:{sub:'Wähle ein Projekt, gib deine Maße ein und der Plan berechnet sich von selbst.',
+     clave:'Melde dich mit <b>derselben E-Mail an, mit der du gekauft hast</b>. Kein Passwort.',
+     label:'Gib die E-Mail deines Kaufs ein',go:'Einloggen',goIng:'Einloggen…',
+     help:'Die App bleibt auf diesem Handy geöffnet: Beim nächsten Mal bist du direkt drin.',guia:'Schritt-für-Schritt-Anleitung ansehen',
+     mal:'Prüfe die E-Mail: Da scheint etwas zu fehlen.',
+     nocompro:'Wir finden keinen Kauf von Atelio Flow mit dieser E-Mail. Prüfe, ob sie richtig geschrieben ist und ob du damit bezahlt hast. Wenn du gerade gekauft hast, warte eine Minute und versuche es erneut.',
+     falla:'Einloggen nicht möglich. Versuche es gleich noch einmal.',red:'Keine Verbindung. Prüfe dein Internet und versuche es erneut.',
+     inactivo:'Dein Zugang zu Atelio Flow ist nicht aktiv. Wenn du gerade gekauft hast, warte eine Minute und logge dich erneut ein.',
+     sinred:'Keine Verbindung. Prüfe dein Internet und öffne die App erneut.',
+     cuenta:'Eingeloggt mit',salir:'Abmelden',guiaCorta:'Anleitung',
+     inst:'Atelio Flow auf den Startbildschirm',instSi:'Installieren',instNo:'Später',instAnd:'Öffne sie mit einem Tipp wie jede andere App.',
+     instIos:'Tippe auf <b>Teilen</b> (das Quadrat mit dem Pfeil) und wähle <b>„Zum Home-Bildschirm“</b>. Wenn du sie über das Symbol öffnest, gib deine Kauf-E-Mail noch einmal ein.',
+     instIosOtro:'Kopiere diesen Link und öffne ihn in <b>Safari</b>: '+DOM+'.',instInApp:'Öffne '+DOM+' in Chrome, um sie auf den Startbildschirm zu legen.'},
+   pl:{sub:'Wybierz projekt, wpisz swoje wymiary, a plan obliczy się sam.',
+     clave:'Zaloguj się <b>tym samym e-mailem, którego użyłeś przy zakupie</b>. Bez hasła.',
+     label:'Wpisz e-mail, którym zapłaciłeś',go:'Wejdź',goIng:'Logowanie…',
+     help:'Aplikacja zostaje otwarta na tym telefonie: następnym razem wchodzisz od razu.',guia:'Zobacz instrukcję krok po kroku',
+     mal:'Sprawdź e-mail: chyba czegoś brakuje.',
+     nocompro:'Nie znaleźliśmy zakupu Atelio Flow z tym e-mailem. Sprawdź, czy jest dobrze wpisany i czy to ten, którym zapłaciłeś. Jeśli dopiero kupiłeś, poczekaj minutę i spróbuj ponownie.',
+     falla:'Nie udało się zalogować. Spróbuj za chwilę.',red:'Brak połączenia. Sprawdź internet i spróbuj ponownie.',
+     inactivo:'Twój dostęp do Atelio Flow nie jest aktywny. Jeśli dopiero kupiłeś, poczekaj minutę i zaloguj się ponownie.',
+     sinred:'Brak połączenia. Sprawdź internet i otwórz aplikację ponownie.',
+     cuenta:'Zalogowano jako',salir:'Wyloguj',guiaCorta:'Instrukcja',
+     inst:'Dodaj Atelio Flow do ekranu',instSi:'Zainstaluj',instNo:'Nie teraz',instAnd:'Otwieraj ją jednym dotknięciem, jak każdą aplikację.',
+     instIos:'Dotknij <b>Udostępnij</b> (kwadrat ze strzałką) i wybierz <b>„Do ekranu początkowego”</b>. Po otwarciu z ikony wpisz jeszcze raz e-mail z zakupu.',
+     instIosOtro:'Skopiuj ten link i otwórz go w <b>Safari</b>: '+DOM+'.',instInApp:'Otwórz '+DOM+' w Chrome, aby dodać ją do ekranu.'}
+  };
+  const GUIA={es:'guia-es.pdf',fr:'guia-fr.pdf',it:'guia-it.pdf',de:'guia-de.pdf',pl:'guia-pl.pdf'};
+  const $i=id=>document.getElementById(id);
+  const q=new URLSearchParams(location.search);
+  if(L[q.get('lang')])localStorage.setItem('lang',q.get('lang'));
+  const idioma=()=>{let l=localStorage.getItem('lang')||(navigator.language||'es').slice(0,2);return L[l]?l:'es';};
+  const t=k=>L[idioma()][k];
+
+  function pintarLogin(){
+    const l=idioma();document.documentElement.lang=l;$i('af-lang').value=l;
+    $i('af-t-sub').textContent=t('sub');$i('af-t-clave').innerHTML=t('clave');$i('af-t-label').textContent=t('label');
+    const go=$i('af-go');if(!go.disabled)go.textContent=t('go');
+    $i('af-t-help').textContent=t('help');$i('af-t-guia').textContent=t('guia');$i('af-t-guia').href=GUIA[l];
+    $i('af-t-inst').textContent=t('inst');$i('af-inst-si').textContent=t('instSi');$i('af-inst-no').textContent=t('instNo');
+  }
+  $i('af-lang').onchange=e=>{localStorage.setItem('lang',e.target.value);pintarLogin();msg('');};
+  pintarLogin();
+
+  const sb=supabase.createClient(URL_,ANON,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'atelio.auth'}});
+  let user=null;
+  const AF=window.AF={email:'',t,guia:()=>GUIA[idioma()],
+    async salir(){await sb.auth.signOut();location.replace(location.pathname);}};
+
+  function msg(x){const m=$i('af-msg');m.textContent=x;m.hidden=!x;}
+  if(q.get('email'))$i('af-email').value=q.get('email');
+
+  async function entrar(email){
+    const go=$i('af-go');go.disabled=true;go.textContent=t('goIng');msg('');
+    const listo=()=>{go.disabled=false;go.textContent=t('go');};
+    try{
+      const r=await fetch(URL_+'/functions/v1/entrar',{method:'POST',headers:{'Content-Type':'application/json',apikey:ANON},body:JSON.stringify({email})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||!j.token_hash){listo();return msg(j.error==='no_compro'?t('nocompro'):t('falla'));}
+      const {error}=await sb.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});
+      if(error){listo();return msg(t('falla'));}
+      localStorage.setItem('atelio.recien','1');
+      location.replace(location.pathname);
+    }catch(err){listo();msg(t('red'));}
+  }
+  $i('af-form').onsubmit=e=>{
+    e.preventDefault();
+    const email=$i('af-email').value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg(t('mal'));
+    entrar(email);
+  };
+
+  /* ---------- Instalar en la pantalla ---------- */
+  let promptEv=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;if(user)ofrecer();});
+  window.addEventListener('appinstalled',()=>{$i('af-inst').hidden=true;localStorage.setItem('atelio.instalada','1');});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  function ofrecer(){
+    if(standalone()||localStorage.getItem('atelio.instalada'))return;
+    const no=+localStorage.getItem('atelio.inst-no')||0;
+    if(!localStorage.getItem('atelio.recien')&&Date.now()-no<3*864e5)return;
+    const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+    const inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|GSA\//.test(ua), safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)&&!inApp;
+    let x='';
+    if(promptEv){x=t('instAnd');$i('af-inst-si').hidden=false;}
+    else if(ios&&safari)x=t('instIos');
+    else if(ios)x=t('instIosOtro');
+    else if(inApp)x=t('instInApp');
+    else return;
+    $i('af-inst-txt').innerHTML=x;$i('af-inst').hidden=false;localStorage.removeItem('atelio.recien');
+  }
+  $i('af-inst-si').onclick=async()=>{if(!promptEv)return;promptEv.prompt();const r=await promptEv.userChoice.catch(()=>null);promptEv=null;$i('af-inst').hidden=true;if(r&&r.outcome==='accepted')localStorage.setItem('atelio.instalada','1');};
+  $i('af-inst-no').onclick=()=>{$i('af-inst').hidden=true;localStorage.setItem('atelio.inst-no',String(Date.now()));localStorage.removeItem('atelio.recien');};
+
+  function arrancar(){
+    const s=$i('af-app'),n=document.createElement('script');n.textContent=s.textContent;document.body.appendChild(n);
+    $i('af-cargando').remove();$i('af-login').remove();
+    setTimeout(ofrecer,1500);
+  }
+  function mostrarLogin(aviso){$i('af-cargando').remove();$i('af-login').hidden=false;if(aviso)msg(aviso);}
+  async function iniciar(){
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session)return mostrarLogin();
+    user=session.user;AF.email=user.email;
+    const ok=localStorage.getItem('atelio.ok')===user.id;
+    try{
+      const {data:acc,error}=await sb.rpc('tengo_acceso');
+      if(error)throw error;
+      if(acc!==true){localStorage.removeItem('atelio.ok');await sb.auth.signOut();return mostrarLogin(t('inactivo'));}
+      localStorage.setItem('atelio.ok',user.id);
+    }catch(err){
+      if(!ok){$i('af-cargando').textContent=t('sinred');return;}
+    }
+    arrancar();
+  }
+  iniciar();
+})();
+</script>
+
+</body>
+</html>
